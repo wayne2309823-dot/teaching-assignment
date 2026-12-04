@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phân công Giảng dạy v6.3 – Khoa Kinh tế quốc tế</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;color:#333}
+#loginScreen{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#1a237e,#0d47a1,#01579b);display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-box{background:#fff;border-radius:16px;padding:40px;width:440px;max-width:95%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-box h2{color:#1a237e;text-align:center;margin-bottom:4px;font-size:22px}
+.login-box .subtitle{text-align:center;color:#666;margin-bottom:24px;font-size:13px}
+.role-tabs{display:flex;margin-bottom:20px;border-radius:10px;overflow:hidden;border:2px solid #1a237e}
+.role-tab{flex:1;padding:14px;text-align:center;cursor:pointer;font-weight:600;font-size:14px;background:#fff;color:#1a237e;transition:all .3s}
+.role-tab.active{background:#1a237e;color:#fff}
+.login-box label{display:block;margin-top:14px;font-weight:600;color:#333;font-size:13px}
+.login-box input{width:100%;padding:12px;border:2px solid #e0e0e0;border-radius:8px;font-size:14px;margin-top:4px}
+.login-box input:focus{border-color:#1a237e;outline:none}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,#1a237e,#0d47a1);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px}
+.login-error{color:#d32f2f;text-align:center;margin-top:10px;font-size:13px;display:none}
+.login-hint{margin-top:16px;padding:12px;background:#f5f5f5;border-radius:8px;font-size:12px;color:#666}
+.header{background:linear-gradient(135deg,#1a237e,#0d47a1);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:18px;font-weight:600}
+.header h1 span{font-weight:300;font-size:13px;opacity:.85;margin-left:8px}
+.header-right{display:flex;align-items:center;gap:16px}
+.header-right .user-info{text-align:right;font-size:12px;opacity:.9}
+.header-right .user-info strong{display:block;font-size:14px}
+.btn-logout{padding:8px 16px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;cursor:pointer;font-size:13px}
+.nav-tabs{background:#fff;border-bottom:2px solid #e0e0e0;display:flex;padding:0 24px;overflow-x:auto}
+.nav-tab{padding:14px 20px;cursor:pointer;font-size:14px;font-weight:500;color:#666;border-bottom:3px solid transparent;white-space:nowrap}
+.nav-tab.active{color:#1a237e;border-bottom-color:#1a237e;font-weight:600}
+.main-content{padding:24px;max-width:1440px;margin:0 auto}
+.tab-content{display:none}.tab-content.active{display:block}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat-card .stat-num{font-size:28px;font-weight:700;color:#1a237e}
+.stat-card .stat-label{font-size:12px;color:#666;margin-top:2px}
+.panel{background:#fff;border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.panel-title{font-size:17px;font-weight:600;color:#1a237e}
+.btn{padding:9px 18px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#1a237e;color:#fff}.btn-success{background:#2e7d32;color:#fff}
+.btn-warning{background:#f57c00;color:#fff}.btn-danger{background:#c62828;color:#fff}
+.btn-secondary{background:#e0e0e0;color:#333}.btn-google{background:#4285f4;color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f5f5f5;padding:10px 8px;text-align:left;font-weight:600;border-bottom:2px solid #e0e0e0;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:hover td{background:#f8f9ff}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-cqc{background:#e3f2fd;color:#1565c0}.badge-tabp{background:#e8f5e9;color:#2e7d32}
+.badge-qtsb{background:#fff3e0;color:#e65100}.badge-assigned{background:#e8f5e9;color:#2e7d32}
+.badge-unassigned{background:#ffebee;color:#c62828}.badge-near{background:#e8f5e9;color:#1b5e20}
+.badge-mid{background:#fff8e1;color:#f57f17}.badge-far{background:#ffebee;color:#b71c1c}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:600;margin-bottom:4px;font-size:13px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:2px solid #e0e0e0;border-radius:8px;font-size:14px}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:1000}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:30px;max-width:650px;width:95%;max-height:90vh;overflow-y:auto;position:relative}
+.modal-close{position:absolute;top:12px;right:16px;font-size:24px;cursor:pointer;background:none;border:none}
+.modal h3{font-size:18px;color:#1a237e;margin-bottom:18px}
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999}
+.toast{background:#fff;border-radius:10px;padding:14px 20px;margin-bottom:8px;box-shadow:0 4px 20px rgba(0,0,0,.15);border-left:4px solid #1a237e;max-width:420px;font-size:13px}
+.toast.success{border-left-color:#2e7d32}.toast.error{border-left-color:#c62828}.toast.info{border-left-color:#0277bd}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr}
+.profile-item{padding:12px 16px;border-bottom:1px solid #f0f0f0}
+.profile-item .p-label{font-size:11px;color:#888;text-transform:uppercase}
+.profile-item .p-value{font-size:14px;font-weight:500;margin-top:2px}
+.dist-bar{display:flex;gap:6px;margin:10px 0}
+.dist-item{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:12px}
+.dist-item.near{background:#e8f5e9;border:2px solid #2e7d32}
+.dist-item.mid{background:#fff8e1;border:2px solid #f9a825}
+.dist-item.far{background:#ffebee;border:2px solid #e53935}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.course-tag{padding:5px 12px;border-radius:16px;font-size:12px;cursor:pointer;border:2px solid #e0e0e0;background:#fff}
+.course-tag.selected{background:#1a237e;color:#fff;border-color:#1a237e}
+.course-tag.taught{background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7}
+.priority-selector{display:flex;flex-direction:column;gap:12px}
+.priority-rank{display:flex;align-items:center;gap:12px;padding:14px 18px;border:2px solid #e0e0e0;border-radius:10px;background:#fafafa}
+.priority-rank.dup{border-color:#e53935;background:#ffebee}
+.priority-num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-bar select,.filter-bar input{padding:8px 12px;border:2px solid #e0e0e0;border-radius:8px;font-size:13px}
+.campus-suggest{padding:12px 16px;border-radius:10px;margin:10px 0;font-size:13px}
+.campus-suggest.recommended{background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20}
+.campus-suggest.info{background:#e3f2fd;border:1px solid #90caf9;color:#0d47a1}
+.sync-bar{display:flex;align-items:center;gap:10px;font-size:12px}
+.sync-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sync-dot.green{background:#2e7d32}.sync-dot.orange{background:#f57c00}
+.table-wrap{overflow-x:auto}
+.form-hint{font-size:11px;color:#888;margin-top:2px}
+pre{font-size:10px;color:#555;white-space:pre-wrap;background:#f9f9f9;padding:10px;border-radius:6px;max-height:200px;overflow-y:auto}
+@media(max-width:768px){.profile-grid{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}}.priority-rank[dragging]{opacity:0.4;background:#e3f2fd}.priority-rank{transition:background .2s}.priority-rank:hover{background:#f5f5ff}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+<div class="login-box">
+<h2>🎓 Phân công Giảng dạy v6.3</h2>
+<div class="subtitle">Khoa Kinh tế quốc tế – ĐH Ngân hàng TP.HCM</div>
+<div class="role-tabs">
+<div class="role-tab active" data-role="manager" onclick="selectRole('manager')"><div>👔</div><div>Quản lý Khoa</div></div>
+<div class="role-tab" data-role="lecturer" onclick="selectRole('lecturer')"><div>👨‍🏫</div><div>Giảng viên</div></div>
+</div>
+<div id="managerLogin"><label>Mật khẩu quản lý</label><input type="password" id="managerPass" value="admin2026"></div>
+<div id="lecturerLogin" style="display:none">
+<label>Mã giảng viên</label><input type="text" id="lecturerCode" placeholder="VD: KTHU001" list="tcl" autocomplete="off"><datalist id="tcl"></datalist>
+<label>Mật khẩu</label><input type="password" id="lecturerPass">
+</div>
+<div class="login-error" id="loginError">Sai thông tin</div>
+<button class="login-btn" onclick="doLogin()">🔐 Đăng nhập</button>
+<div class="login-hint"><strong>📋 Demo:</strong><br>• Quản lý: <code>admin2026</code><br>• GV: <code>KTHU001</code>/<code>gv001</code> đến <code>KDQT011</code>/<code>gv049</code><br><br><strong>☁️ Cloud:</strong> Vào "⚙️ Sheets" để cấu hình Google Sheets.</div>
+<div style="margin-top:16px;text-align:center"><button onclick="if(confirm('Xóa dữ liệu cũ và tải lại?')){localStorage.clear();location.reload();}" style="background:#f5f5f5;border:1px solid #ddd;border-radius:6px;padding:6px 16px;cursor:pointer;font-size:12px;color:#666">🗑️ Reset dữ liệu</button></div>
+</div></div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+<div class="header">
+<h1>🎓 Phân công Giảng dạy v6.3 <span>Khoa Kinh tế quốc tế – ĐH Ngân hàng TP.HCM</span></h1>
+<div class="header-right"><div class="user-info"><div id="hUN">–</div><div><span id="hUR" style="padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;background:rgba(255,255,255,.2)">–</span></div></div>
+<button class="btn-logout" onclick="doLogout()">🚪 Đăng xuất</button></div>
+</div>
+<div class="nav-tabs" id="navTabs"></div>
+<div class="main-content">
+
+<!-- DASHBOARD -->
+<div class="tab-content active" id="tab-dashboard">
+<div class="stats-row" id="statsRow"></div>
+<div class="panel"><div class="panel-header"><div class="panel-title">🗺️ Phân bố GV theo campus gần nhất</div></div><div class="dist-bar" id="campusChart"></div></div>
+<div class="panel"><div class="panel-header"><div class="panel-title">📊 Tiến độ phân công</div><div class="sync-bar" id="syncStatus"></div></div><div id="assignProgress"></div></div>
+</div>
+
+<!-- ASSIGNMENT -->
+<div class="tab-content" id="tab-assignment">
+<div class="panel">
+<div class="panel-header"><div class="panel-title">📋 Bảng phân công</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-success" id="btnAuto" onclick="runAuto()">⚡ Tự động</button>
+<button class="btn btn-google" onclick="pushSheets()">📊 Push Sheets</button>
+<button class="btn btn-primary" onclick="exportXLSX()">📥 Excel</button>
+</div></div>
+<div class="filter-bar">
+<select id="fP" onchange="renderAssign()"><option value="">Tất cả CT</option><option value="CQC">CQC</option><option value="tABP">tABP</option><option value="QTSB">QTSB</option></select>
+<select id="fS" onchange="renderAssign()"><option value="">Tất cả</option><option value="assigned">Đã phân</option><option value="unassigned">Chưa phân</option></select>
+<select id="fD" onchange="renderAssign()"><option value="">Tất cả khoa</option><option value="KTHU">KTHU</option><option value="TMQT">TMQT</option><option value="KDQT">KDQT</option></select>
+<input type="text" id="fQ" placeholder="🔍 Tìm..." oninput="renderAssign()">
+</div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Mã lớp</th><th>Học phần</th><th>Lớp</th><th>CT</th><th>Tiết</th><th>Thời gian</th><th>CS</th><th>Phòng</th><th>GV</th><th>KM</th><th>Điểm</th><th>TT</th><th></th></tr></thead><tbody id="aBody"></tbody></table></div>
+</div>
+<div class="panel"><div class="panel-header"><div class="panel-title">⚠️ Lớp chưa phân</div></div><div class="table-wrap"><table><thead><tr><th>Mã lớp</th><th>HP</th><th>Lớp</th><th>CT</th><th>Tiết</th><th>Chuyên môn</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div></div>
+</div>
+
+<!-- TEACHERS -->
+<div class="tab-content" id="tab-teachers">
+<div class="panel">
+<div class="panel-header"><div class="panel-title">👥 Giảng viên</div>
+<div style="display:flex;gap:8px"><button class="btn btn-success" onclick="showAddT()">➕ Thêm</button><button class="btn btn-primary" onclick="exportT()">📥 Excel</button><button class="btn btn-secondary" onclick="importT()">📤 Import</button></div></div>
+<div class="filter-bar"><select id="tFD" onchange="renderT()"><option value="">Tất cả</option><option value="KTHU">KTHU</option><option value="TMQT">TMQT</option><option value="KDQT">KDQT</option><option value="TG">Thỉnh giảng</option></select>
+<input type="text" id="tQ" placeholder="🔍 Tìm..." oninput="renderT()"></div>
+<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Họ tên</th><th>CD</th><th>Khoa</th><th>CM</th><th>Địa chỉ</th><th>Campus gần</th><th>Giờ</th><th>HP dạy</th><th>HP đk</th><th></th></tr></thead><tbody id="tBody"></tbody></table></div>
+</div></div>
+
+<!-- COURSES -->
+<div class="tab-content" id="tab-courses">
+<div class="panel">
+<div class="panel-header"><div class="panel-title">📚 Học phần</div><button class="btn btn-success" onclick="showAddC()">➕ Thêm</button></div>
+<div class="filter-bar"><select id="cFD" onchange="renderC()"><option value="">Tất cả</option><option value="KTHU">KTHU</option><option value="TMQT">TMQT</option><option value="KDQT">KDQT</option></select>
+<select id="cFP" onchange="renderC()"><option value="">Tất cả</option><option value="CQC">CQC</option><option value="tABP">tABP</option><option value="QTSB">QTSB</option></select>
+<input type="text" id="cQ" placeholder="🔍 Tìm..." oninput="renderC()"></div>
+<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Tên EN</th><th>Tên VN</th><th>Khoa</th><th>CT</th><th>Tiết</th><th>Thứ</th><th>Giờ</th><th>CS</th><th>Phòng</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
+</div></div>
+
+<!-- PROFILE -->
+<div class="tab-content" id="tab-profile">
+<div class="panel">
+<div class="panel-header"><div class="panel-title">👤 Hồ sơ</div><div style="display:flex;gap:8px"><button class="btn btn-primary" onclick="saveProf()">💾 Lưu nháp</button><button class="btn btn-success" id="btnLock" onclick="lockAndSend()">🔒 Khóa & Gửi</button></div></div>
+<div class="profile-grid" id="profGrid"></div>
+<div style="margin-top:20px"><label style="font-weight:600;display:block;margin-bottom:8px">📍 Địa chỉ nhà</label>
+<input type="text" id="profAddr" placeholder="VD: 123 Nguyễn Văn Cừ, Q.5" oninput="updateProfCampus()">
+<div class="campus-suggest info" id="profCampus"></div></div>
+<div style="margin-top:20px"><label style="font-weight:600;display:block;margin-bottom:8px">📚 HP đã dạy</label><div class="course-tags" id="profTaught"></div></div>
+<div style="margin-top:20px"><label style="font-weight:600;display:block;margin-bottom:8px">✅ HP đăng ký</label><div class="course-tags" id="profReg"></div></div>
+</div>
+<div class="panel"><div class="panel-header"><div class="panel-title">📋 Lớp được phân</div></div><div class="table-wrap"><table><thead><tr><th>Mã</th><th>HP</th><th>Lớp</th><th>CT</th><th>Tiết</th><th>Thời gian</th><th>CS</th><th>Phòng</th><th>KM</th></tr></thead><tbody id="myBody"></tbody></table></div></div>
+</div>
+
+<!-- PRIORITY -->
+<div class="tab-content" id="tab-priority">
+<div class="panel">
+<div class="panel-header"><div class="panel-title">🎯 10 Thứ tự ưu tiên (kéo thả để sắp xếp)</div><button class="btn btn-primary" onclick="savePrio()">💾 Lưu</button></div>
+<div style="background:#fff3e0;border:1px solid #ffb74d;border-radius:10px;padding:14px;margin-bottom:16px"><strong style="color:#e65100">⚠️ 10 tiêu chí, mỗi tiêu chí chỉ dùng 1 lần. Kéo thả ⋮⋮ để đổi thứ tự.</strong></div>
+<div class="priority-selector" id="prioSel"></div>
+</div></div>
+
+<!-- FEEDBACK -->
+<div class="tab-content" id="tab-feedback">
+<div class="panel">
+<div class="panel-header"><div class="panel-title">💡 Góp ý</div></div>
+<textarea id="fbInput" rows="4" placeholder="Góp ý..." style="width:100%;padding:10px;border:2px solid #e0e0e0;border-radius:8px"></textarea>
+<div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-success" onclick="submitFB()">📤 Gửi</button><button class="btn btn-warning" onclick="autoFB()">⚡ AI</button></div>
+<div style="margin-top:20px" id="fbHist"></div>
+</div></div>
+
+</div></div>
+
+<!-- MODALS -->
+<!-- Teacher Modal -->
+<div class="modal-overlay" id="tModal"><div class="modal">
+<button class="modal-close" onclick="closeM('tModal')">✕</button>
+<h3 id="tMTitle">Thêm GV</h3><input type="hidden" id="tEditCode">
+<div class="form-row"><div class="form-group"><label>Mã GV *</label><input type="text" id="fCode"></div><div class="form-group"><label>Họ tên *</label><input type="text" id="fName"></div></div>
+<div class="form-row"><div class="form-group"><label>Chức danh</label><select id="fTitle"><option>ThS</option><option>TS</option><option>PGS.TS</option><option>GS.TS</option><option>ThS.GVC</option><option>TS.GVC</option><option>PGS.TSKH</option></select></div>
+<div class="form-group"><label>Vai trò</label><select id="fRole"><option value="">–</option><option>Trưởng BM</option><option>NCS</option><option>Phó BM</option></select></div>
+<div class="form-group"><label>Khoa *</label><select id="fDept"><option value="KTHU">KTHU</option><option value="TMQT">TMQT</option><option value="KDQT">KDQT</option><option value="TG">Thỉnh giảng</option></select></div></div>
+<div class="form-group"><label>📍 Địa chỉ *</label><input type="text" id="fAddr" placeholder="VD: 123 Nguyễn Văn Cừ, Q.5" oninput="updTCampus()"><div class="campus-suggest info" id="tCS">Nhập địa chỉ</div></div>
+<div class="form-row"><div class="form-group"><label>Phone</label><input type="text" id="fPhone"></div><div class="form-group"><label>Email</label><input type="email" id="fEmail"></div></div>
+<div class="form-row"><div class="form-group"><label>Giờ min</label><input type="number" id="fMinH" value="270"></div><div class="form-group"><label>Giờ max</label><input type="number" id="fMaxH" value="470"></div></div>
+<div class="form-group"><label>Chuyên môn</label><input type="text" id="fFields" placeholder="VD: Kinh tế lượng, Kinh tế vi mô"></div>
+<div class="form-group"><label>Mật khẩu</label><input type="text" id="fPass" placeholder="gv050"></div>
+<div class="form-group"><label>HP đã dạy</label><textarea id="fTaught" rows="2"></textarea></div>
+<div class="form-group"><label>HP đăng ký</label><textarea id="fReg" rows="2"></textarea></div>
+<div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-success" onclick="saveT()">💾 Lưu</button><button class="btn btn-secondary" onclick="closeM('tModal')">Huỷ</button></div>
+</div></div>
+
+<!-- Course Modal -->
+<div class="modal-overlay" id="cModal"><div class="modal">
+<button class="modal-close" onclick="closeM('cModal')">✕</button>
+<h3 id="cMTitle">Thêm HP</h3><input type="hidden" id="cEditId">
+<div class="form-row"><div class="form-group"><label>Mã HP *</label><input type="text" id="cfCode"></div><div class="form-group"><label>Tên EN *</label><input type="text" id="cfEN"></div></div>
+<div class="form-group"><label>Tên VN *</label><input type="text" id="cfVN"></div>
+<div class="form-row"><div class="form-group"><label>Khoa</label><select id="cfDept"><option value="KTHU">KTHU</option><option value="TMQT">TMQT</option><option value="KDQT">KDQT</option></select></div>
+<div class="form-group"><label>CT</label><select id="cfProg"><option value="CQC">CQC</option><option value="tABP">tABP</option><option value="QTSB">QTSB</option></select></div>
+<div class="form-group"><label>Tiết</label><input type="number" id="cfHours" value="45"></div></div>
+<div class="form-group"><label>Chuyên môn</label><input type="text" id="cfExp"></div>
+<div class="form-row"><div class="form-group"><label>Thứ</label><select id="cfDay"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></div>
+<div class="form-group"><label>Giờ BD</label><select id="cfStart"><option value="07:00">07:00</option><option value="09:00">09:00</option><option value="13:00">13:00</option><option value="15:00">15:00</option><option value="18:00">18:00</option></select></div>
+<div class="form-group"><label>Giờ KT</label><select id="cfEnd"><option value="09:15">09:15</option><option value="11:05">11:05</option><option value="15:15">15:15</option><option value="17:05">17:05</option><option value="20:15">20:15</option></select></div></div>
+<div class="form-row"><div class="form-group"><label>CS</label><select id="cfCampus"><option value="CS1">CS1</option><option value="CS2">CS2</option><option value="CS3">CS3</option></select></div><div class="form-group"><label>Phòng</label><input type="text" id="cfRoom"></div></div>
+<div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-success" onclick="saveC()">💾 Lưu</button><button class="btn btn-secondary" onclick="closeM('cModal')">Huỷ</button></div>
+</div></div>
+
+<!-- Assign Modal -->
+<div class="modal-overlay" id="aModal"><div class="modal">
+<button class="modal-close" onclick="closeM('aModal')">✕</button>
+<h3>Phân công GV</h3><input type="hidden" id="aClassId">
+<div id="aInfo" style="padding:12px;background:#f5f5f5;border-radius:8px;margin-bottom:16px"></div>
+<div class="form-group"><label>Chọn GV</label><select id="aTeacher" onchange="showADist()"></select></div>
+<div class="campus-suggest info" id="aDist">Chọn GV</div>
+<div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-success" onclick="confirmA()">✅ Xác nhận</button><button class="btn btn-secondary" onclick="closeM('aModal')">Huỷ</button></div>
+</div></div>
+
+<!-- Sheets Config Modal -->
+<div class="modal-overlay" id="sModal"><div class="modal">
+<button class="modal-close" onclick="closeM('sModal')">✕</button>
+<h3>📊 Cấu hình Google Sheets</h3>
+<div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:16px;margin-bottom:18px">
+<strong style="color:#2e7d32">📋 Hướng dẫn (miễn phí vĩnh viễn):</strong>
+<ol style="margin:10px 0 0 20px;font-size:13px;color:#1b5e20;line-height:2">
+<li>Tạo Google Sheet mới → Tên "Phân công giảng dạy"</li>
+<li>Tools → Apps Script → Paste code bên dưới → Save</li>
+<li>Deploy → New deployment → Web app → Execute as Me → Anyone → Deploy → Copy URL</li>
+<li>Paste URL vào ô dưới → Lưu</li>
+</ol></div>
+<div class="form-group"><label>Apps Script Web App URL</label><input type="text" id="sUrl" placeholder="https://script.google.com/macros/s/XXX/exec"><div class="form-hint">Từ Apps Script → Deploy → Web App</div></div>
+<div style="background:#f5f5f5;border-radius:8px;padding:12px;margin:12px 0;max-height:180px;overflow-y:auto"><strong style="font-size:11px">📝 Apps Script Code:</strong><pre id="scriptCode"></pre></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-success" onclick="saveSheetsCfg()">💾 Lưu</button>
+<button class="btn btn-warning" onclick="testSheets()">🔍 Test</button>
+<button class="btn btn-google" onclick="pushSheets()">📊 Push</button>
+<button class="btn btn-primary" onclick="pullSheets()">📥 Pull</button>
+<button class="btn btn-secondary" onclick="closeM('sModal')">Đóng</button></div>
+<div id="sResult" style="margin-top:14px"></div>
+</div></div>
+
+<div class="toast-container" id="toastC"></div>
+<script>
+// CAMPUSES
+const CAMPUSES={CS1:{name:"CS1 – 36 Tôn Thất Đạm, P.Bến Nghé, Q.1",lat:10.7767,lng:106.7028},CS2:{name:"CS2 – 39 Hàm Nghi, P.Bến Nghé, Q.1",lat:10.7730,lng:106.7006},CS3:{name:"CS3 – 56 Hoàng Diệu 2, P.Linh Chiểu, TP.Thủ Đức",lat:10.8488,lng:106.7658}};
+const DISTRICTS={"Q.1":[10.7769,106.7009],"Q.3":[10.7860,106.6917],"Q.4":[10.7643,106.7044],"Q.5":[10.7577,106.6822],"Q.10":[10.7728,106.6700],"Bình Thạnh":[10.8012,106.7101],"Phú Nhuận":[10.7981,106.6830],"Thủ Đức":[10.8488,106.7658]};
+
+// TEACHERS (49)
+let teachers=[
+{code:"KTHU001",name:"TS. Trần Quang Văn",dept:"KTHU",title:"TS",role:"Trưởng BM",fields:"Kinh tế lượng,Kinh tế học ứng dụng",address:"123 Nguyễn Văn Cừ, Q.5, TP.HCM",phone:"",email:"",minHours:270,maxHours:470,coursesTaught:"Kinh tế lượng,Kinh tế vi mô",coursesRegistered:"Kinh tế lượng",password:"gv001"},
+{code:"KTHU002",name:"TS. Hồ Thúy Ái",dept:"KTHU",title:"TS",role:"",fields:"Kinh tế vi mô,Kinh tế lượng",address:"45 Võ Văn Tần, Q.3, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế vi mô",coursesRegistered:"Kinh tế vi mô",password:"gv002"},
+{code:"KTHU003",name:"ThS. Vũ Thị Hải Anh",dept:"KTHU",title:"ThS",fields:"Kinh tế vĩ mô,Kinh tế phát triển",address:"78 Lê Văn Sỹ, Q.3, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế vĩ mô",coursesRegistered:"Kinh tế vĩ mô",password:"gv003"},
+{code:"KTHU004",name:"TS. Lê Kiên Cường",dept:"KTHU",title:"TS",fields:"Kinh tế phát triển,Kinh tế hội nhập",address:"12 đường 3/2, Q.10, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế phát triển",coursesRegistered:"Kinh tế phát triển",password:"gv004"},
+{code:"KTHU005",name:"ThS. Trần Thị Thùy Dung",dept:"KTHU",title:"ThS",fields:"Kinh tế công cộng,Kinh tế quản lý",address:"56 Nguyễn Kiệm, Q.Phú Nhuận, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế công cộng",coursesRegistered:"Kinh tế công cộng",password:"gv005"},
+{code:"KTHU006",name:"TS. Võ Thị Thanh Nga",dept:"KTHU",title:"TS",fields:"Kinh tế lượng",address:"90 Pasteur, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế lượng",coursesRegistered:"Kinh tế lượng",password:"gv006"},
+{code:"KTHU007",name:"ThS. Nguyễn Thị Thu Hương",dept:"KTHU",title:"ThS",fields:"Kinh tế vi mô,Kinh tế vĩ mô",address:"34 Cách Mạng Tháng 8, Q.3, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế vi mô,Kinh tế vĩ mô",coursesRegistered:"Kinh tế vi mô",password:"gv007"},
+{code:"KTHU008",name:"ThS. Trần Manh Kiên",dept:"KTHU",title:"ThS",role:"NCS",fields:"Kinh tế đổi mới",address:"67 Nguyễn Huệ, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế đổi mới",coursesRegistered:"Kinh tế đổi mới",password:"gv008"},
+{code:"KTHU009",name:"ThS. Lâm Quang Lộc",dept:"KTHU",title:"ThS",role:"NCS",fields:"Kinh tế tuần hoàn",address:"89 Điện Biên Phủ, Q.Bình Thạnh, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế tuần hoàn",coursesRegistered:"Kinh tế tuần hoàn",password:"gv009"},
+{code:"KTHU010",name:"TS. Lê Phan Ái Nhân",dept:"KTHU",title:"TS",role:"NCS",fields:"Kinh tế đầu tư",address:"23 Nguyễn Tất Thành, Q.4, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế đầu tư",coursesRegistered:"Kinh tế đầu tư",password:"gv010"},
+{code:"KTHU011",name:"ThS. Lê Tấn Luật",dept:"KTHU",title:"ThS",role:"NCS",fields:"Kinh tế hội nhập quốc tế",address:"45 Lý Thường Kiệt, Q.10, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Hội nhập kinh tế",coursesRegistered:"Hội nhập",password:"gv011"},
+{code:"KTHU012",name:"ThS. Đỗ Hoàng Oanh",dept:"KTHU",title:"ThS",fields:"Kinh tế quản lý",address:"78 Sư Vạn Hạnh, Q.10, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế quản lý",coursesRegistered:"Kinh tế quản lý",password:"gv012"},
+{code:"KTHU013",name:"TS. Ngô Ngọc Quang",dept:"KTHU",title:"TS",fields:"Kinh tế lượng",address:"12 Hoàng Sa, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế lượng",coursesRegistered:"Kinh tế lượng",password:"gv013"},
+{code:"KTHU014",name:"TS. Lê Minh Sơn",dept:"KTHU",title:"TS",fields:"Kinh tế vi mô,Kinh tế lượng",address:"56 Trần Quang Diệu, Q.3, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế vi mô",coursesRegistered:"Kinh tế vi mô",password:"gv014"},
+{code:"KTHU015",name:"ThS. Lê Thị Thương",dept:"KTHU",title:"ThS",fields:"Kinh tế công cộng",address:"90 Cao Thắng, Q.3, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế công cộng",coursesRegistered:"Kinh tế công cộng",password:"gv015"},
+{code:"KTHU016",name:"TS. Nguyễn Văn Tùng",dept:"KTHU",title:"TS",fields:"Kinh tế phát triển",address:"34 Trương Định, Q.3, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế phát triển",coursesRegistered:"Kinh tế phát triển",password:"gv016"},
+{code:"KTHU017",name:"TS. Trịnh Quang Long",dept:"KTHU",title:"TS",fields:"Kinh tế vĩ mô,Kinh tế lượng",address:"67 Nguyễn Đình Chiểu, Q.3, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế vĩ mô",coursesRegistered:"Kinh tế vĩ mô",password:"gv017"},
+{code:"KTHU018",name:"TS. Tiết Tòng Tuyền",dept:"KTHU",title:"TS",fields:"Kinh tế quốc tế",address:"89 Nguyễn Thị Minh Khai, Q.3, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế quốc tế",coursesRegistered:"Kinh tế quốc tế",password:"gv018"},
+{code:"KTHU019",name:"TS. Trần Thị Ngọc Phương",dept:"KTHU",title:"TS",fields:"Kinh tế vi mô",address:"23 Lê Duẩn, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế vi mô",coursesRegistered:"Kinh tế vi mô",password:"gv019"},
+{code:"KTHU020",name:"TS. Đặng Thanh Liêm",dept:"KTHU",title:"TS",fields:"Kinh tế lượng,Tài chính",address:"45 Hai Bà Trưng, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh tế lượng,Tài chính",coursesRegistered:"Kinh tế lượng",password:"gv020"},
+{code:"KTHU021",name:"ThS.GVC. Lâm Thị Thu Hiền",dept:"TG",title:"ThS.GVC",fields:"Kinh tế lượng",address:"12 Nguyễn Tri Phương, Q.5, TP.HCM",minHours:100,maxHours:200,coursesTaught:"Kinh tế lượng",coursesRegistered:"Kinh tế lượng",password:"gv021"},
+{code:"KTHU022",name:"ThS. Bùi Ngọc Hiển",dept:"TG",title:"ThS",fields:"Kinh tế vi mô",address:"78 An Dương Vương, Q.5, TP.HCM",minHours:100,maxHours:200,coursesTaught:"Kinh tế vi mô",coursesRegistered:"Kinh tế vi mô",password:"gv022"},
+{code:"KTHU023",name:"ThS. Nguyễn Văn Nên",dept:"TG",title:"ThS",fields:"Kinh tế phát triển",address:"34 Hùng Vương, Q.5, TP.HCM",minHours:100,maxHours:200,coursesTaught:"Kinh tế phát triển",coursesRegistered:"Kinh tế phát triển",password:"gv023"},
+{code:"KTHU024",name:"ThS.GVC. Đoàn Hồng Nhật",dept:"TG",title:"ThS.GVC",fields:"Kinh tế quốc tế",address:"56 Trần Hưng Đạo, Q.5, TP.HCM",minHours:100,maxHours:200,coursesTaught:"Kinh tế quốc tế",coursesRegistered:"Kinh tế quốc tế",password:"gv024"},
+{code:"KTHU025",name:"ThS. Lê Trung Nhân",dept:"TG",title:"ThS",fields:"Kinh tế quản lý",address:"90 Nguyễn Văn Cừ, Q.5, TP.HCM",minHours:100,maxHours:200,coursesTaught:"Kinh tế quản lý",coursesRegistered:"Kinh tế quản lý",password:"gv025"},
+{code:"KTHU026",name:"TS. Nguyễn Thị Thanh Liên",dept:"TG",title:"TS",fields:"Kinh tế lượng,Thống kê",address:"23 Lý Tự Trọng, Q.1, TP.HCM",minHours:100,maxHours:200,coursesTaught:"Kinh tế lượng",coursesRegistered:"Kinh tế lượng",password:"gv026"},
+{code:"KTHU027",name:"PGS.TSKH. Nguyễn Ngọc Thạch",dept:"TG",title:"PGS.TSKH",fields:"Kinh tế vĩ mô",address:"67 Lê Lai, Q.1, TP.HCM",minHours:100,maxHours:200,coursesTaught:"Kinh tế vĩ mô",coursesRegistered:"Kinh tế vĩ mô",password:"gv027"},
+{code:"KTHU028",name:"ThS. Nguyễn Thanh Minh",dept:"TG",title:"ThS",fields:"Kinh tế vi mô",address:"45 Nguyễn Cư Trinh, Q.1, TP.HCM",minHours:100,maxHours:200,coursesTaught:"Kinh tế vi mô",coursesRegistered:"Kinh tế vi mô",password:"gv028"},
+{code:"TMQT001",name:"TS. Nguyễn Xuân Trường",dept:"TMQT",title:"TS",role:"Trưởng BM",fields:"Thương mại quốc tế,Kinh tế quốc tế",address:"12 Nguyễn Hữu Huân, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Thương mại quốc tế",coursesRegistered:"Thương mại quốc tế",password:"gv029"},
+{code:"TMQT002",name:"ThS. Võ Lê Linh Đan",dept:"TMQT",title:"ThS",role:"NCS",fields:"Thương mại quốc tế,Logistics",address:"78 Lê Thánh Tôn, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Thương mại quốc tế,Logistics",coursesRegistered:"Thương mại quốc tế",password:"gv030"},
+{code:"TMQT003",name:"ThS. Hoàng Thị Thanh Thuý",dept:"TMQT",title:"ThS",fields:"Chính sách thương mại",address:"34 Mạc Đĩnh Chi, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Chính sách thương mại",coursesRegistered:"Chính sách TM",password:"gv031"},
+{code:"TMQT004",name:"PGS.TS. Phạm Thị Tuyết Trinh",dept:"TMQT",title:"PGS.TS",fields:"Thương mại quốc tế",address:"56 Nguyễn Bỉnh Khiêm, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Thương mại quốc tế",coursesRegistered:"Thương mại quốc tế",password:"gv032"},
+{code:"TMQT005",name:"PGS.TS. Lê Thị Ánh Tuyết",dept:"TMQT",title:"PGS.TS",fields:"Tài chính quốc tế",address:"90 Phùng Khắc Khoan, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Tài chính quốc tế",coursesRegistered:"Tài chính QT",password:"gv033"},
+{code:"TMQT006",name:"TS. Bùi Công Sơn",dept:"TMQT",title:"TS",fields:"Logistics,Chuỗi cung ứng",address:"23 Đặng Dung, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Logistics",coursesRegistered:"Logistics",password:"gv034"},
+{code:"TMQT007",name:"TS. Võ Thị Ngọc Linh",dept:"TMQT",title:"TS",fields:"Thương mại điện tử",address:"67 Nguyễn Phi Khanh, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Thương mại điện tử",coursesRegistered:"TM điện tử",password:"gv035"},
+{code:"TMQT008",name:"ThS. Trịnh Thị Cẩm Nhung",dept:"TMQT",title:"ThS",role:"NCS",fields:"Hải quan",address:"45 Nguyễn Công Trứ, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Hải quan",coursesRegistered:"Hải quan",password:"gv036"},
+{code:"TMQT009",name:"ThS. Nguyễn Thị Tường Vy",dept:"TMQT",title:"ThS",role:"NCS",fields:"Vận tải,Bảo hiểm",address:"89 Ký Con, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Vận tải quốc tế",coursesRegistered:"Vận tải",password:"gv037"},
+{code:"TMQT010",name:"TS. Trần Thanh Tuyền",dept:"TMQT",title:"TS",fields:"Thương mại quốc tế,Cạnh tranh",address:"12 Trần Quang Khải, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Thương mại quốc tế",coursesRegistered:"TM quốc tế",password:"gv038"},
+{code:"KDQT001",name:"PGS.TS. Hà Văn Dũng",dept:"KDQT",title:"PGS.TS",role:"Trưởng BM",fields:"Kinh doanh quốc tế,Chiến lược",address:"34 Alexandre de Rhodes, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh doanh quốc tế",coursesRegistered:"KDQT",password:"gv039"},
+{code:"KDQT002",name:"TS. Nguyễn Thị Hồng Vinh",dept:"KDQT",title:"TS",fields:"Marketing quốc tế",address:"56 Thái Văn Lung, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Marketing quốc tế",coursesRegistered:"Marketing QT",password:"gv040"},
+{code:"KDQT003",name:"ThS. Nguyễn Xuân Đạo",dept:"KDQT",title:"ThS",fields:"Marketing dịch vụ",address:"78 Lê Lợi, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Marketing dịch vụ",coursesRegistered:"Marketing DV",password:"gv041"},
+{code:"KDQT004",name:"TS. Lê Nguyên Hoàng",dept:"KDQT",title:"TS",fields:"Kinh doanh quốc tế",address:"90 Nguyễn Du, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh doanh quốc tế",coursesRegistered:"KDQT",password:"gv042"},
+{code:"KDQT005",name:"TS. Nguyễn Minh Sáng",dept:"KDQT",title:"TS",fields:"Quản trị đa văn hóa",address:"23 Pasteur, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Quản trị đa văn hóa",coursesRegistered:"QTV đa VH",password:"gv043"},
+{code:"KDQT006",name:"TS. Nguyễn Trần Lê",dept:"KDQT",title:"TS",fields:"Phân tích dữ liệu",address:"67 Đồng Khởi, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Phân tích dữ liệu",coursesRegistered:"Phân tích DL",password:"gv044"},
+{code:"KDQT007",name:"ThS. Nguyễn Văn Thứ",dept:"KDQT",title:"ThS",fields:"Quản trị dự án",address:"45 Nam Kỳ Khởi Nghĩa, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Quản trị dự án",coursesRegistered:"QTV dự án",password:"gv045"},
+{code:"KDQT008",name:"ThS. Phạm Đỗ Tường Vy",dept:"KDQT",title:"ThS",role:"NCS",fields:"Kinh doanh số",address:"89 Võ Văn Kiệt, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Kinh doanh số",coursesRegistered:"KD số",password:"gv046"},
+{code:"KDQT009",name:"TS. Trần Nam Quốc",dept:"KDQT",title:"TS",fields:"Đàm phán KDQT",address:"12 Hàm Nghi, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Đàm phán",coursesRegistered:"Đàm phán",password:"gv047"},
+{code:"KDQT010",name:"TS. Nguyễn Thị Thanh Ngân",dept:"KDQT",title:"TS",fields:"Marketing toàn cầu",address:"34 Tôn Đức Thắng, Q.1, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Marketing toàn cầu",coursesRegistered:"Marketing TC",password:"gv048"},
+{code:"KDQT011",name:"TS. Lê Quang Trạng",dept:"KDQT",title:"TS",fields:"Địa chính trị",address:"56 Nguyễn Tất Thành, Q.4, TP.HCM",minHours:270,maxHours:470,coursesTaught:"Địa chính trị",coursesRegistered:"Địa CT",password:"gv049"}
+];
+
+// COURSES (30 courses from PDF)
+let courses=[
+{id:1,code:"INE310",nameEn:"International Economics",nameVn:"Kinh tế quốc tế",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế quốc tế",sections:["D01","D02"],day:"2",start:"07:00",end:"09:15",campus:"CS1",room:"A201"},
+{id:2,code:"INE315",nameEn:"Int'l Economic Integration",nameVn:"Kinh tế hội nhập quốc tế",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế hội nhập",sections:["D01","D02"],day:"3",start:"07:00",end:"09:15",campus:"CS1",room:"A202"},
+{id:3,code:"INE306",nameEn:"Macroeconomics",nameVn:"Kinh tế vĩ mô",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế vĩ mô",sections:["D01","D02","D03","D04"],day:"4",start:"07:00",end:"09:15",campus:"CS1",room:"A301"},
+{id:4,code:"INE301",nameEn:"Microeconomics",nameVn:"Kinh tế vi mô",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế vi mô",sections:["D01","D02","D03"],day:"2",start:"09:35",end:"11:05",campus:"CS1",room:"A101"},
+{id:5,code:"INE307",nameEn:"Macroeconomics 2",nameVn:"Kinh tế vĩ mô 2",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế vĩ mô",sections:["D01","D02","D03","D04"],day:"3",start:"13:00",end:"15:15",campus:"CS1",room:"A302"},
+{id:6,code:"INE314_1",nameEn:"Applied Econometrics",nameVn:"Kinh tế lượng ứng dụng",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế lượng",sections:["D01","D02","D03"],day:"6",start:"07:00",end:"09:15",campus:"CS1",room:"A401"},
+{id:7,code:"INE701",nameEn:"Research Methodology",nameVn:"Phương pháp NCKH",dept:"KTHU",prog:"CQC",hours:45,expertise:"Phương pháp nghiên cứu",sections:["D01","D02"],day:"5",start:"13:00",end:"15:15",campus:"CS1",room:"A501"},
+{id:8,code:"INE704",nameEn:"Field Study",nameVn:"Thực tế ngành",dept:"KTHU",prog:"CQC",hours:30,expertise:"Kinh tế quốc tế",sections:["D01","D02","D03","D04","D05","D06","D07","D08","D09","D10","D11","D12"],day:"6",start:"13:00",end:"15:15",campus:"CS1",room:"A504"},
+{id:9,code:"MES302",nameEn:"Microeconomics (Foundation)",nameVn:"Kinh tế vi mô (đại cương)",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế vi mô",sections:["D01","D02","D03","D04","D05","D06","D07","D08","D09","D10","D11"],day:"2",start:"07:00",end:"09:15",campus:"CS3",room:"B1.101"},
+{id:10,code:"MES303",nameEn:"Macroeconomics (Foundation)",nameVn:"Kinh tế vĩ mô (đại cương)",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế vĩ mô",sections:["D01","D02","D03","D04","D05","D06","D07","D08","D09","D10","D11","D12","D13"],day:"3",start:"07:00",end:"09:15",campus:"CS3",room:"B1.102"},
+{id:11,code:"MES305",nameEn:"Development Economics",nameVn:"Kinh tế phát triển",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế phát triển",sections:["D01"],day:"4",start:"09:35",end:"11:05",campus:"CS1",room:"A203"},
+{id:12,code:"MES306",nameEn:"Public Economics",nameVn:"Kinh tế công cộng",dept:"KTHU",prog:"CQC",hours:45,expertise:"Kinh tế công cộng",sections:["D01"],day:"5",start:"09:35",end:"11:05",campus:"CS1",room:"A204"},
+{id:13,code:"INB707",nameEn:"International Business",nameVn:"Kinh doanh quốc tế",dept:"KDQT",prog:"CQC",hours:45,expertise:"Kinh doanh quốc tế",sections:["D01","D02","D03"],day:"3",start:"09:35",end:"11:05",campus:"CS1",room:"A104"},
+{id:14,code:"INB709",nameEn:"Int'l Business Strategy",nameVn:"Chiến lược KDQT",dept:"KDQT",prog:"CQC",hours:45,expertise:"Chiến lược,KDQT",sections:["D01","D02","D03"],day:"5",start:"13:00",end:"15:15",campus:"CS1",room:"A105"},
+{id:15,code:"INB715",nameEn:"Int'l Trade & Competition",nameVn:"Thương mại QT và cạnh tranh",dept:"TMQT",prog:"CQC",hours:45,expertise:"Thương mại quốc tế",sections:["D01"],day:"4",start:"07:00",end:"09:15",campus:"CS1",room:"A207"},
+{id:16,code:"INB717",nameEn:"International Logistics",nameVn:"Logistics quốc tế",dept:"TMQT",prog:"CQC",hours:45,expertise:"Logistics",sections:["D01"],day:"6",start:"07:00",end:"09:15",campus:"CS2",room:"C201"},
+{id:17,code:"INB718",nameEn:"International Finance",nameVn:"Tài chính quốc tế",dept:"TMQT",prog:"CQC",hours:45,expertise:"Tài chính quốc tế",sections:["D01"],day:"3",start:"13:00",end:"15:15",campus:"CS2",room:"C202"},
+{id:18,code:"INE310",nameEn:"International Economics",nameVn:"Kinh tế quốc tế",dept:"KTHU",prog:"tABP",hours:45,expertise:"Kinh tế quốc tế",sections:["D01"],day:"2",start:"18:00",end:"20:15",campus:"CS1",room:"A601"},
+{id:19,code:"INE306",nameEn:"Macroeconomics",nameVn:"Kinh tế vĩ mô",dept:"KTHU",prog:"tABP",hours:45,expertise:"Kinh tế vĩ mô",sections:["D01","D02"],day:"4",start:"18:00",end:"20:15",campus:"CS1",room:"A602"},
+{id:20,code:"INB707",nameEn:"International Business",nameVn:"Kinh doanh quốc tế",dept:"KDQT",prog:"tABP",hours:45,expertise:"Kinh doanh quốc tế",sections:["D01"],day:"5",start:"18:00",end:"20:15",campus:"CS1",room:"A604"},
+{id:21,code:"INE310",nameEn:"International Economics",nameVn:"Kinh tế quốc tế",dept:"KTHU",prog:"QTSB",hours:45,expertise:"Kinh tế quốc tế",sections:["D01"],day:"7",start:"07:00",end:"09:15",campus:"CS1",room:"A701"},
+{id:22,code:"INE301",nameEn:"Microeconomics",nameVn:"Kinh tế vi mô",dept:"KTHU",prog:"QTSB",hours:45,expertise:"Kinh tế vi mô",sections:["D01"],day:"7",start:"09:35",end:"11:05",campus:"CS1",room:"A702"},
+{id:23,code:"INB707",nameEn:"International Business",nameVn:"Kinh doanh quốc tế",dept:"KDQT",prog:"QTSB",hours:45,expertise:"Kinh doanh quốc tế",sections:["D01"],day:"7",start:"13:00",end:"15:15",campus:"CS1",room:"A703"},
+{id:24,code:"INB715",nameEn:"Int'l Trade & Competition",nameVn:"Thương mại QT và cạnh tranh",dept:"TMQT",prog:"QTSB",hours:45,expertise:"Thương mại quốc tế",sections:["D01"],day:"7",start:"15:35",end:"17:05",campus:"CS1",room:"A704"}
+];
+
+let classes=[], classIdCounter=1;
+
+function initClasses(){
+  classes=[];classIdCounter=1;
+  courses.forEach(c=>{
+    (c.sections||["D01","D02"]).forEach(sec=>{
+      classes.push({id:classIdCounter++,courseId:c.id,courseCode:c.code,code:c.code+"_242_1_"+sec,nameEn:c.nameEn,nameVn:c.nameVn,className:c.prog+"-"+sec,program:c.prog,dept:c.dept,hours:c.hours,expertise:c.expertise,day:c.day,start:c.start,end:c.end,campus:c.campus,room:c.room,teacherCode:null,status:"unassigned",score:0,distance:null});
+    });
+  });
+}
+
+// ===== DISTANCE =====
+function hav(lat1,lng1,lat2,lng2){const R=6371,dL=(lat2-lat1)*Math.PI/180,dg=(lng2-lng1)*Math.PI/180;const a=Math.sin(dL/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dg/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function getCoord(addr){if(!addr)return null;for(let d in DISTRICTS)if(addr.includes(d))return DISTRICTS[d];return null;}
+function calcDist(addr){const c=getCoord(addr);if(!c)return null;let r={};for(let cs in CAMPUSES)r[cs]=hav(c[0],c[1],CAMPUSES[cs].lat,CAMPUSES[cs].lng);return r;}
+function getNear(addr){const d=calcDist(addr);if(!d)return{campus:null,dist:null};let m=Infinity,b=null;for(let cs in d)if(d[cs]<m){m=d[cs];b=cs;}return{campus:b,dist:m,all:d};}
+function distB(km){if(km===null)return'<span class="badge badge-near">–</span>';return'<span class="badge badge-'+(km<3?'near':km<8?'mid':'far')+'">'+km.toFixed(1)+' km</span>';}
+
+// ===== MATCH =====
+function matchE(t,exp){const tf=t.fields.toLowerCase().split(',').map(s=>s.trim());const ef=exp.toLowerCase().split(',').map(s=>s.trim());return tf.some(f=>ef.some(e=>f.includes(e)||e.includes(f)));}
+
+// ===== STATE =====
+let currentUser=null,currentRole="manager",priorities=["expertise","taught","distance","balance","voluntary","campus_familiar","day_fit","time_fit","hours_fit","prog_familiar"],feedbackList=[],sheetsConfig={url:''};
+
+(function(){try{const r=localStorage.getItem('ta60cfg');if(r)sheetsConfig=JSON.parse(r);}catch(e){}})();
+
+// ===== LOGIN =====
+function selectRole(r){currentRole=r;document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));document.querySelector('[data-role="'+r+'"]').classList.add('active');document.getElementById('managerLogin').style.display=r==='manager'?'block':'none';document.getElementById('lecturerLogin').style.display=r==='lecturer'?'block':'none';}
+function doLogin(){
+  const e=document.getElementById('loginError');e.style.display='none';
+  if(currentRole==='manager'){
+    if(document.getElementById('managerPass').value!=='admin2026'){e.style.display='block';return;}
+    currentUser={role:'manager',name:'Ban Giám hiệu Khoa',code:'ADMIN'};
+  }else{
+    const c=document.getElementById('lecturerCode').value.trim().toUpperCase();
+    const p=document.getElementById('lecturerPass').value;
+    console.log('[LOGIN] Code:',c,'Pass:',p,'Teachers:',teachers.length);
+    console.log('[LOGIN] Sample teacher:',teachers[0]?{code:teachers[0].code,pass:teachers[0].password}:null);
+    const t=teachers.find(x=>x.code===c&&x.password===p);
+    if(!t){
+      console.error('[LOGIN] FAIL! Available codes:',teachers.slice(0,5).map(t=>t.code+'='+t.password).join(', '));
+      e.style.display='block';
+      return;
+    }
+    currentUser={role:'lecturer',code:t.code,teacher:t,name:t.name};
+  }
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  setupUI();
+  toast('Đăng nhập thành công!','success');
+}
+function doLogout(){currentUser=null;document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').style.display='flex';}
+
+// ===== UI SETUP =====
+function setupUI(){document.getElementById('hUN').textContent=currentUser.name;document.getElementById('hUR').textContent=currentUser.role==='manager'?'Quản lý Khoa':'Giảng viên';const n=document.getElementById('navTabs');if(currentUser.role==='manager')n.innerHTML='<div class="nav-tab active" data-tab="dashboard" onclick="switchTab(\'dashboard\')">📊 Tổng quan</div><div class="nav-tab" data-tab="assignment" onclick="switchTab(\'assignment\')">📋 Phân công</div><div class="nav-tab" data-tab="teachers" onclick="switchTab(\'teachers\')">👥 Giảng viên</div><div class="nav-tab" data-tab="courses" onclick="switchTab(\'courses\')">📚 Học phần</div><div class="nav-tab" data-tab="feedback" onclick="switchTab(\'feedback\')">💡 Góp ý</div>';else n.innerHTML='<div class="nav-tab active" data-tab="profile" onclick="switchTab(\'profile\')">👤 Hồ sơ</div><div class="nav-tab" data-tab="assignment" onclick="switchTab(\'assignment\')">📋 Lớp của tôi</div><div class="nav-tab" data-tab="priority" onclick="switchTab(\'priority\')">🎯 Ưu tiên</div>';const dl=document.getElementById('tcl');if(dl)dl.innerHTML=teachers.map(t=>'<option value="'+t.code+'">').join('');switchTab(currentUser.role==='manager'?'dashboard':'profile');}
+function switchTab(tab){document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));const e=document.querySelector('[data-tab="'+tab+'"]');if(e)e.classList.add('active');const tc=document.getElementById('tab-'+tab);if(tc)tc.classList.add('active');if(tab==='dashboard')renderDash();if(tab==='assignment')renderAssign();if(tab==='teachers')renderT();if(tab==='courses')renderC();if(tab==='profile')renderProf();if(tab==='priority')renderPrio();if(tab==='feedback')renderFB();}
+
+// ===== DASHBOARD =====
+function renderDash(){if(classes.length===0)initClasses();const total=classes.length,asgn=classes.filter(c=>c.status==='assigned').length,pct=total?Math.round(asgn/total*100):0;document.getElementById('statsRow').innerHTML='<div class="stat-card"><div class="stat-num">'+total+'</div><div class="stat-label">Tổng lớp</div></div><div class="stat-card"><div class="stat-num">'+asgn+'</div><div class="stat-label">Đã phân</div></div><div class="stat-card"><div class="stat-num">'+(total-asgn)+'</div><div class="stat-label">Chưa phân</div></div><div class="stat-card"><div class="stat-num">'+pct+'%</div><div class="stat-label">Tiến độ</div></div><div class="stat-card"><div class="stat-num">'+teachers.length+'</div><div class="stat-label">Giảng viên</div></div>';const dist={CS1:0,CS2:0,CS3:0};teachers.forEach(t=>{const n=getNear(t.address);if(n.campus)dist[n.campus]++;});const mx=Math.max(...Object.values(dist),1);document.getElementById('campusChart').innerHTML=Object.entries(dist).map(([cs,cn])=>'<div class="dist-item '+(cn>mx*0.5?'near':cn>mx*0.2?'mid':'far')+'"><div style="font-weight:700;font-size:15px">'+cs+'</div><div style="font-size:11px;color:#666">'+CAMPUSES[cs].name+'</div><div style="font-size:22px;font-weight:700;margin:4px 0">'+cn+'</div><div style="font-size:11px">giảng viên</div></div>').join('');document.getElementById('assignProgress').innerHTML='<div style="background:#f0f0f0;border-radius:10px;height:24px;overflow:hidden"><div style="background:linear-gradient(90deg,#1a237e,#0d47a1);height:100%;width:'+pct+'%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600">'+pct+'%</div></div><div style="margin-top:8px;font-size:12px;color:#666">'+asgn+'/'+total+' lớp đã phân công</div>';updSync();}
+function updSync(){const el=document.getElementById('syncStatus');if(!el)return;const has=sheetsConfig.url&&sheetsConfig.url.length>10;if(has)el.innerHTML='<span class="sync-dot green"></span> Sheets: <strong>Đã cấu hình</strong> <button class="btn btn-sm btn-google" onclick="pushSheets()" style="margin-left:6px">📊 Push</button><button class="btn btn-sm btn-primary" onclick="pullSheets()" style="margin-left:4px">📥 Pull</button><button class="btn btn-sm btn-secondary" onclick="showSheets()" style="margin-left:4px">⚙️</button>';else el.innerHTML='<span class="sync-dot orange"></span> Sheets: <strong>Chưa cấu hình</strong> <button class="btn btn-sm btn-google" onclick="showSheets()" style="margin-left:6px">⚙️ Cấu hình</button>';}
+
+// ===== ASSIGNMENT =====
+function renderAssign(){if(classes.length===0)initClasses();const p=document.getElementById('fP')?.value||'',s=document.getElementById('fS')?.value||'',d=document.getElementById('fD')?.value||'',q=(document.getElementById('fQ')?.value||'').toLowerCase();let f=classes.filter(c=>{if(p&&c.program!==p)return false;if(s&&c.status!==s)return false;if(d&&c.dept!==d)return false;if(q&&!(c.code+c.nameEn+c.nameVn).toLowerCase().includes(q))return false;return true;});if(currentUser&&currentUser.role==='lecturer')f=f.filter(c=>c.teacherCode===currentUser.code);const body=document.getElementById('aBody');body.innerHTML=f.length===0?'<tr><td colspan="14" style="text-align:center;padding:20px;color:#888">Không có dữ liệu</td></tr>':f.map((c,i)=>{const t=teachers.find(x=>x.code===c.teacherCode);let di='–';if(t){const dd=calcDist(t.address);di=dd&&dd[c.campus]?distB(dd[c.campus]):'–';}const sb=c.status==='assigned'?'<span class="badge badge-assigned">Đã phân</span>':'<span class="badge badge-unassigned">Chưa phân</span>';const pb='<span class="badge badge-'+c.program.toLowerCase()+'">'+c.program+'</span>';return '<tr><td>'+(i+1)+'</td><td><strong>'+c.code+'</strong></td><td>'+c.nameEn+'<br><small style="color:#888">'+c.nameVn+'</small></td><td>'+c.className+'</td><td>'+pb+'</td><td>'+c.hours+'</td><td>Thứ '+c.day+'<br><small>'+c.start+'–'+c.end+'</small></td><td>'+c.campus+'</td><td>'+c.room+'</td><td>'+(t?t.name:'<em style="color:#888">Chưa</em>')+'</td><td>'+di+'</td><td>'+(c.score||'–')+'</td><td>'+sb+'</td><td>'+(currentUser&&currentUser.role==='manager'?'<button class="btn btn-sm '+(c.teacherCode?'btn-warning':'btn-primary')+'" onclick="openA('+c.id+')">'+(c.teacherCode?'✏️ Đổi':'👉 Phân')+'</button>':'–')+'</td></tr>';}).join('');const ua=classes.filter(c=>c.status==='unassigned');document.getElementById('uBody').innerHTML=ua.length===0?'<tr><td colspan="7" style="text-align:center;color:#888">✅ Tất cả đã phân</td></tr>':ua.map(c=>'<tr><td><strong>'+c.code+'</strong></td><td>'+c.nameVn+'</td><td>'+c.className+'</td><td><span class="badge badge-'+c.program.toLowerCase()+'">'+c.program+'</span></td><td>'+c.hours+'</td><td>'+c.expertise+'</td><td>'+(currentUser&&currentUser.role==='manager'?'<button class="btn btn-sm btn-success" onclick="openA('+c.id+')">👉 Phân</button>':'–')+'</td></tr>').join('');}
+
+// ===== AUTO ASSIGN =====
+function runAuto(){if(currentUser&&currentUser.role!=='manager'){toast('Chỉ QL Khoa','error');return;}classes.forEach(c=>{c.teacherCode=null;c.status='unassigned';c.score=0;});const sorted=[...classes].sort((a,b)=>teachers.filter(t=>matchE(t,a.expertise)).length-teachers.filter(t=>matchE(t,b.expertise)).length);const th={};teachers.forEach(t=>th[t.code]=0);sorted.forEach(cls=>{let best=null,bs=-1;teachers.forEach(t=>{if(th[t.code]+cls.hours>t.maxHours)return;if(!matchE(t,cls.expertise))return;let s=0;if(t.fields.split(',').some(f=>cls.expertise.toLowerCase().includes(f.toLowerCase().trim())))s+=40;else s+=20;if(t.coursesTaught.split(',').some(c=>cls.nameVn.toLowerCase().includes(c.toLowerCase().trim())||c.toLowerCase().includes(cls.nameVn.toLowerCase().trim())))s+=25;const dd=calcDist(t.address);if(dd&&dd[cls.campus]){const km=dd[cls.campus];if(km<3)s+=20;else if(km<8)s+=12;else s+=5;}if(t.coursesRegistered.split(',').some(c=>cls.nameVn.toLowerCase().includes(c.toLowerCase().trim())||c.toLowerCase().includes(cls.nameVn.toLowerCase().trim())))s+=10;s+=(200-th[t.code])/40;if(s>bs){bs=s;best=t;}});if(best){cls.teacherCode=best.code;cls.status='assigned';cls.score=Math.round(bs);th[best.code]+=cls.hours;}});renderAssign();renderDash();saveLocal();toast('✅ Đã phân '+classes.filter(c=>c.status==='assigned').length+' lớp','success');}
+
+// ===== ASSIGN MODAL =====
+function openA(id){const cls=classes.find(c=>c.id===id);if(!cls)return;document.getElementById('aClassId').value=id;document.getElementById('aInfo').innerHTML='<strong>'+cls.code+'</strong> – '+cls.nameVn+'<br>Lớp: '+cls.className+' | '+cls.program+' | '+cls.hours+' tiết<br>Thứ '+cls.day+', '+cls.start+'–'+cls.end+' | '+cls.campus+' – '+cls.room;const sel=document.getElementById('aTeacher');sel.innerHTML='<option value="">-- Chọn GV --</option>'+teachers.filter(t=>matchE(t,cls.expertise)).map(t=>'<option value="'+t.code+'">'+t.name+' ('+t.dept+')</option>').join('');document.getElementById('aModal').classList.add('show');}
+function showADist(){const code=document.getElementById('aTeacher').value;const cls=classes.find(c=>c.id==document.getElementById('aClassId').value);const info=document.getElementById('aDist');if(!code||!cls){info.innerHTML='Chọn GV';return;}const t=teachers.find(x=>x.code===code);const dd=calcDist(t.address);if(!dd){info.innerHTML='<div class="campus-suggest info">⚠️ Không xác định quận</div>';return;}let h='<strong>Khoảng cách:</strong><div class="dist-bar">';for(let cs in dd){const mk=cs===cls.campus?'<div style="font-size:10px;color:#2e7d32;font-weight:600">← Lớp này</div>':'';h+='<div class="dist-item '+(dd[cs]<3?'near':dd[cs]<8?'mid':'far')+'"><div style="font-weight:700">'+cs+'</div><div style="font-size:13px">'+dd[cs].toFixed(1)+' km</div>'+mk+'</div>';}h+='</div>';info.innerHTML=h;}
+function confirmA(){const id=parseInt(document.getElementById('aClassId').value),code=document.getElementById('aTeacher').value;const cls=classes.find(c=>c.id===id);if(!cls||!code){toast('Chọn GV','error');return;}cls.teacherCode=code;cls.status='assigned';const t=teachers.find(x=>x.code===code);const dd=calcDist(t.address);cls.score=dd&&dd[cls.campus]?Math.round((20-dd[cls.campus])*5):50;cls.distance=dd&&dd[cls.campus]?dd[cls.campus]:null;closeM('aModal');renderAssign();saveLocal();toast('✅ Đã phân '+cls.nameVn+' cho '+t.name,'success');}
+
+// ===== TEACHER CRUD =====
+function renderT(){if(classes.length===0)initClasses();const d=document.getElementById('tFD')?.value||'',q=(document.getElementById('tQ')?.value||'').toLowerCase();const dl=x=>({KTHU:'KTHU',TMQT:'TMQT',KDQT:'KDQT',TG:'Thỉnh giảng'}[x]||x);let f=teachers.filter(t=>{if(d&&t.dept!==d)return false;if(q&&!(t.code+t.name).toLowerCase().includes(q))return false;return true;});document.getElementById('tBody').innerHTML=f.map(t=>{const n=getNear(t.address);return '<tr><td><strong>'+t.code+'</strong></td><td>'+t.name+'</td><td>'+t.title+(t.role?'<br><small>'+t.role+'</small>':'')+'</td><td>'+dl(t.dept)+'</td><td style="max-width:160px"><small>'+t.fields+'</small></td><td style="max-width:140px"><small>'+t.address+'</small></td><td>'+(n.campus?distB(n.dist)+'<br><small>'+n.campus+'</small>':'–')+'</td><td>'+t.minHours+'–'+t.maxHours+'</td><td style="max-width:120px"><small>'+t.coursesTaught+'</small></td><td style="max-width:120px"><small>'+t.coursesRegistered+'</small></td><td><button class="btn btn-sm btn-secondary" onclick="editT(\''+t.code+'\')">✏️</button> <button class="btn btn-sm btn-danger" onclick="delT(\''+t.code+'\')">🗑️</button></td></tr>';}).join('')||'<tr><td colspan="11" style="text-align:center;color:#888">Không có</td></tr>';}
+function showAddT(){document.getElementById('tMTitle').textContent='Thêm GV';document.getElementById('tEditCode').value='';['fCode','fName','fAddr','fPhone','fEmail','fFields','fPass','fTaught','fReg'].forEach(id=>document.getElementById(id).value='');document.getElementById('fTitle').value='ThS';document.getElementById('fRole').value='';document.getElementById('fDept').value='KTHU';document.getElementById('fMinH').value=270;document.getElementById('fMaxH').value=470;document.getElementById('tCS').innerHTML='<div class="campus-suggest info">Nhập địa chỉ</div>';document.getElementById('tModal').classList.add('show');}
+function editT(code){const t=teachers.find(x=>x.code===code);if(!t)return;document.getElementById('tMTitle').textContent='Sửa: '+t.name;document.getElementById('tEditCode').value=t.code;document.getElementById('fCode').value=t.code;document.getElementById('fName').value=t.name;document.getElementById('fTitle').value=t.title;document.getElementById('fRole').value=t.role||'';document.getElementById('fDept').value=t.dept;document.getElementById('fAddr').value=t.address;document.getElementById('fPhone').value=t.phone||'';document.getElementById('fEmail').value=t.email||'';document.getElementById('fMinH').value=t.minHours;document.getElementById('fMaxH').value=t.maxHours;document.getElementById('fFields').value=t.fields;document.getElementById('fPass').value=t.password;document.getElementById('fTaught').value=t.coursesTaught;document.getElementById('fReg').value=t.coursesRegistered;updTCampus();document.getElementById('tModal').classList.add('show');}
+function saveT(){const code=document.getElementById('fCode').value.trim(),name=document.getElementById('fName').value.trim(),addr=document.getElementById('fAddr').value.trim();if(!code||!name||!addr){toast('Điền đủ Mã, Tên, Địa chỉ','error');return;}const data={code,name,address:addr,title:document.getElementById('fTitle').value,role:document.getElementById('fRole').value,dept:document.getElementById('fDept').value,phone:document.getElementById('fPhone').value,email:document.getElementById('fEmail').value,minHours:parseInt(document.getElementById('fMinH').value)||270,maxHours:parseInt(document.getElementById('fMaxH').value)||470,fields:document.getElementById('fFields').value,past:'',password:document.getElementById('fPass').value||'gv'+code.slice(-3),coursesTaught:document.getElementById('fTaught').value,coursesRegistered:document.getElementById('fReg').value};const ec=document.getElementById('tEditCode').value;if(ec){const idx=teachers.findIndex(t=>t.code===ec);if(idx>=0)teachers[idx]={...teachers[idx],...data};toast('✅ Đã cập nhật','success');}else{if(teachers.find(t=>t.code===code)){toast('Mã trùng','error');return;}teachers.push(data);toast('✅ Đã thêm','success');}closeM('tModal');renderT();saveLocal();}
+function delT(code){if(!confirm('Xóa GV '+code+'?'))return;teachers=teachers.filter(t=>t.code!==code);classes.forEach(c=>{if(c.teacherCode===code){c.teacherCode=null;c.status='unassigned';}});renderT();saveLocal();toast('Đã xóa','info');}
+function updTCampus(){const a=document.getElementById('fAddr').value;const el=document.getElementById('tCS');if(!a){el.innerHTML='<div class="campus-suggest info">Nhập địa chỉ</div>';return;}const n=getNear(a);if(!n.campus){el.innerHTML='<div class="campus-suggest info">⚠️ Không nhận diện quận</div>';return;}el.innerHTML='<div class="campus-suggest recommended">🏆 Gần nhất: <strong>'+n.campus+'</strong> ('+n.dist.toFixed(1)+' km) – '+CAMPUSES[n.campus].name+'</div>';}
+
+// ===== COURSE CRUD =====
+function renderC(){if(classes.length===0)initClasses();const d=document.getElementById('cFD')?.value||'',p=document.getElementById('cFP')?.value||'',q=(document.getElementById('cQ')?.value||'').toLowerCase();const dl=x=>({KTHU:'KTHU',TMQT:'TMQT',KDQT:'KDQT'}[x]||x);let f=courses.filter(c=>{if(d&&c.dept!==d)return false;if(p&&c.prog!==p)return false;if(q&&!(c.code+c.nameEn+c.nameVn).toLowerCase().includes(q))return false;return true;});document.getElementById('cBody').innerHTML=f.map(c=>'<tr><td><strong>'+c.code+'</strong></td><td>'+c.nameEn+'</td><td>'+c.nameVn+'</td><td>'+dl(c.dept)+'</td><td><span class="badge badge-'+c.prog.toLowerCase()+'">'+c.prog+'</span></td><td>'+c.hours+'</td><td>Thứ '+c.day+'</td><td>'+c.start+'–'+c.end+'</td><td>'+c.campus+'</td><td>'+c.room+'</td><td><button class="btn btn-sm btn-secondary" onclick="editC('+c.id+')">✏️</button> <button class="btn btn-sm btn-danger" onclick="delC('+c.id+')">🗑️</button></td></tr>').join('')||'<tr><td colspan="11" style="text-align:center;color:#888">Không có</td></tr>';}
+function showAddC(){document.getElementById('cMTitle').textContent='Thêm HP';document.getElementById('cEditId').value='';['cfCode','cfEN','cfVN','cfExp','cfRoom'].forEach(id=>document.getElementById(id).value='');document.getElementById('cfHours').value=45;document.getElementById('cModal').classList.add('show');}
+function editC(id){const c=courses.find(x=>x.id===id);if(!c)return;document.getElementById('cMTitle').textContent='Sửa: '+c.nameVn;document.getElementById('cEditId').value=id;document.getElementById('cfCode').value=c.code;document.getElementById('cfEN').value=c.nameEn;document.getElementById('cfVN').value=c.nameVn;document.getElementById('cfDept').value=c.dept;document.getElementById('cfProg').value=c.prog;document.getElementById('cfHours').value=c.hours;document.getElementById('cfExp').value=c.expertise;document.getElementById('cfDay').value=c.day;document.getElementById('cfStart').value=c.start;document.getElementById('cfEnd').value=c.end;document.getElementById('cfCampus').value=c.campus;document.getElementById('cfRoom').value=c.room;document.getElementById('cModal').classList.add('show');}
+function saveC(){const code=document.getElementById('cfCode').value.trim(),en=document.getElementById('cfEN').value.trim(),vn=document.getElementById('cfVN').value.trim();if(!code||!en||!vn){toast('Điền đủ Mã, EN, VN','error');return;}const data={code,nameEn:en,nameVn:vn,dept:document.getElementById('cfDept').value,prog:document.getElementById('cfProg').value,hours:parseInt(document.getElementById('cfHours').value)||45,expertise:document.getElementById('cfExp').value,day:document.getElementById('cfDay').value,start:document.getElementById('cfStart').value,end:document.getElementById('cfEnd').value,campus:document.getElementById('cfCampus').value,room:document.getElementById('cfRoom').value};const eid=document.getElementById('cEditId').value;if(eid){const idx=courses.findIndex(c=>c.id==eid);if(idx>=0)courses[idx]={...courses[idx],...data};toast('✅ Đã cập nhật','success');}else{courses.push({id:Math.max(...courses.map(c=>c.id))+1,...data});toast('✅ Đã thêm','success');}closeM('cModal');renderC();saveLocal();}
+function delC(id){if(!confirm('Xóa HP?'))return;courses=courses.filter(c=>c.id!==id);classes=classes.filter(c=>c.courseId!==id);renderC();saveLocal();}
+
+// ===== PROFILE =====
+function renderProf(){if(currentUser.role!=='lecturer')return;const t=currentUser.teacher;if(!t)return;if(classes.length===0)initClasses();document.getElementById('profAddr').value=t.address;document.getElementById('profGrid').innerHTML='<div class="profile-item"><div class="p-label">Mã GV</div><div class="p-value">'+t.code+'</div></div><div class="profile-item"><div class="p-label">Họ tên</div><div class="p-value">'+t.name+'</div></div><div class="profile-item"><div class="p-label">Chức danh</div><div class="p-value">'+t.title+'</div></div><div class="profile-item"><div class="p-label">Khoa</div><div class="p-value">'+t.dept+'</div></div><div class="profile-item"><div class="p-label">Chuyên môn</div><div class="p-value">'+t.fields+'</div></div><div class="profile-item"><div class="p-label">Giờ/năm</div><div class="p-value">'+t.minHours+' – '+t.maxHours+'</div></div><div class="profile-item"><div class="p-label">Campus gần</div><div class="p-value">'+(getNear(t.address).campus||'–')+'</div></div>';// Show lock status
+let lockStatusHtml = '';
+if(t.profLocked){
+  lockStatusHtml = '<div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:13px;color:#2e7d32">🔒 <strong>Đã khóa xác nhận</strong> – Gửi lúc: '+new Date(t.profLockedAt).toLocaleString('vi-VN')+' <button class="btn btn-sm btn-warning" onclick="unlockProf()" style="margin-left:8px">🔓 Mở khóa</button></div>';
+} else {
+  lockStatusHtml = '<div style="background:#fff3e0;border:1px solid #ffb74d;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:13px;color:#e65100">⚠️ <strong>Chưa khóa xác nhận</strong> – Chỉnh sửa xong, nhấn "🔒 Khóa & Gửi" để gửi về Quản lý Khoa.</div>';
+}
+document.getElementById('profGrid').insertAdjacentHTML('afterend', lockStatusHtml);
+updProfCampus();const allN=[...new Set(courses.map(c=>c.nameVn))];document.getElementById('profTaught').innerHTML='<div style="font-size:12px;color:#666;margin-bottom:6px">Click để chọn/bỏ chọn HP đã dạy:</div>'+allN.map(n=>{const sel=(t.coursesTaught||'').split(',').map(s=>s.trim()).some(x=>n.toLowerCase().includes(x.toLowerCase())||x.toLowerCase().includes(n.toLowerCase()));return '<span class="course-tag'+(sel?' selected':'')+'" onclick="toggleTaught(this,\''+n.replace(/'/g,"\\'")+'\')">'+n+'</span>';}).join('');const reg=t.coursesRegistered.split(',').map(s=>s.trim().toLowerCase());document.getElementById('profReg').innerHTML=allN.map(n=>{const sel=reg.some(r=>n.toLowerCase().includes(r)||r.includes(n.toLowerCase()));return '<span class="course-tag'+(sel?' selected':'')+'" onclick="this.classList.toggle(\'selected\')">'+n+'</span>';}).join('');const my=classes.filter(c=>c.teacherCode===t.code);document.getElementById('myBody').innerHTML=my.length===0?'<tr><td colspan="9" style="text-align:center;color:#888">Chưa có lớp</td></tr>':my.map(c=>{const n=getNear(t.address);const d=n.all?n.all[c.campus]:null;return '<tr><td><strong>'+c.code+'</strong></td><td>'+c.nameVn+'</td><td>'+c.className+'</td><td><span class="badge badge-'+c.program.toLowerCase()+'">'+c.program+'</span></td><td>'+c.hours+'</td><td>Thứ '+c.day+', '+c.start+'–'+c.end+'</td><td>'+c.campus+'</td><td>'+c.room+'</td><td>'+distB(d)+'</td></tr>';}).join('');}
+function updProfCampus(){const a=document.getElementById('profAddr').value;const el=document.getElementById('profCampus');if(!a){el.innerHTML='';return;}const n=getNear(a);if(!n.campus){el.innerHTML='<div class="campus-suggest info">⚠️ Không nhận diện quận</div>';return;}el.innerHTML='<div class="campus-suggest recommended">🏆 Campus gần: <strong>'+n.campus+'</strong> ('+n.dist.toFixed(1)+' km) – '+CAMPUSES[n.campus].name+'</div>';}
+function toggleTaught(el,name){el.classList.toggle('selected');}
+function toggleReg(el,name){el.classList.toggle('selected');}
+function lockAndSend(){const t=currentUser.teacher;if(!t)return;t.address=document.getElementById('profAddr').value;const selT=document.querySelectorAll('#profTaught .course-tag.selected');t.coursesTaught=Array.from(selT).map(el=>el.textContent).join(',');const selR=document.querySelectorAll('#profReg .course-tag.selected');t.coursesRegistered=Array.from(selR).map(el=>el.textContent).join(',');t.profLocked=true;t.profLockedAt=new Date().toISOString();saveLocal();toast('🔒 Đã khóa và gửi xác nhận về Quản lý Khoa!','success');renderProf();}
+function unlockProf(){if(!confirm('Mở khóa để chỉnh sửa?'))return;const t=currentUser.teacher;if(t){t.profLocked=false;t.profLockedAt=null;}saveLocal();renderProf();toast('Đã mở khóa','info');}
+function saveProf(){const t=currentUser.teacher;if(!t)return;if(t.profLocked){toast('⚠️ Đã khóa. Mở khóa trước khi sửa.','error');return;}t.address=document.getElementById('profAddr').value;const selT=document.querySelectorAll('#profTaught .course-tag.selected');t.coursesTaught=Array.from(selT).map(el=>el.textContent).join(',');const selR=document.querySelectorAll('#profReg .course-tag.selected');t.coursesRegistered=Array.from(selR).map(el=>el.textContent).join(',');saveLocal();toast('✅ Đã lưu (chưa khóa)','success');}
+
+// ===== PRIORITY =====
+const ALL_CRIT=[{id:"expertise",label:"🎯 Phù hợp chuyên môn"},{id:"taught",label:"📚 Đã từng dạy HP này"},{id:"distance",label:"🏠 Gần nhà / thuận tiện"},{id:"balance",label:"⚖️ Cân bằng tải"},{id:"voluntary",label:"✋ Đăng ký tự nguyện"},{id:"campus_familiar",label:"🏫 Campus quen thuộc"},{id:"day_fit",label:"📅 Thứ dạy phù hợp"},{id:"time_fit",label:"🕐 Giờ dạy phù hợp"},{id:"hours_fit",label:"⏱️ Số tiết phù hợp"},{id:"prog_familiar",label:"🎓 Chương trình quen thuộc"}];
+function renderPrio(){
+  const c=document.getElementById('prioSel');if(!c)return;
+  // Ensure 10 items
+  while(priorities.length<10)priorities.push('');
+  priorities=priorities.slice(0,10);
+  let h='<div style="font-size:13px;color:#666;margin-bottom:12px">🖱️ Kéo thả để sắp xếp thứ tự. Mỗi tiêu chí chỉ xuất hiện 1 lần.</div>';
+  h+='<div class="priority-selector" id="prioList">';
+  for(let i=0;i<10;i++){
+    const v=priorities[i]||'';
+    const crit=ALL_CRIT.find(x=>x.id===v);
+    const dup=v&&priorities.filter((x,j)=>j!==i&&x===v).length>0;
+    const colors=['#1a237e','#283593','#3949ab','#5c6bc0','#7986cb','#9fa8da','#b0bec5','#78909c','#607d8b','#455a64'];
+    h+='<div class="priority-rank'+(dup?' dup':'')+'" draggable="true" data-idx="'+i+'" ondragstart="prioDragStart(event)" ondragover="prioDragOver(event)" ondrop="prioDrop(event)" ondragend="prioDragEnd(event)">';
+    h+='<div style="cursor:grab;font-size:18px;margin-right:8px;opacity:0.5">⋮⋮</div>';
+    h+='<div class="priority-num" style="background:'+colors[i]+';width:32px;height:32px;font-size:14px">'+(i+1)+'</div>';
+    if(v&&!dup){
+      h+='<div style="flex:1;font-size:14px;font-weight:500">'+(crit?crit.label:v)+'</div>';
+      h+='<button onclick="prioRemove('+i+')" style="background:none;border:none;cursor:pointer;font-size:16px;color:#999">✕</button>';
+    } else if(v&&dup){
+      h+='<div style="flex:1;font-size:14px;color:#e53935;font-weight:600">⚠️ Trùng: '+(crit?crit.label:v)+'</div>';
+      h+='<button onclick="prioRemove('+i+')" style="background:none;border:none;cursor:pointer;font-size:16px;color:#e53935">✕</button>';
+    } else {
+      h+='<select onchange="prioSelect('+i+',this.value)" style="flex:1;padding:8px;border:2px solid #e0e0e0;border-radius:6px;font-size:13px"><option value="">-- Chọn tiêu chí --</option>';
+      ALL_CRIT.forEach(cr=>{
+        const used=priorities.some((x,j)=>j!==i&&x===cr.id);
+        h+='<option value="'+cr.id+'"'+(used?' disabled':'')+'>'+cr.label+(used?' (đã dùng)':'')+'</option>';
+      });
+      h+='</select>';
+    }
+    h+='</div>';
+  }
+  h+='</div>';
+  c.innerHTML=h;
+}
+let prioDragIdx=-1;
+function prioDragStart(e){prioDragIdx=parseInt(e.target.closest('.priority-rank').dataset.idx);e.target.closest('.priority-rank').style.opacity='0.4';}
+function prioDragOver(e){e.preventDefault();}
+function prioDrop(e){
+  e.preventDefault();
+  const targetIdx=parseInt(e.target.closest('.priority-rank').dataset.idx);
+  if(prioDragIdx<0||prioDragIdx===targetIdx)return;
+  const item=priorities.splice(prioDragIdx,1)[0];
+  priorities.splice(targetIdx,0,item);
+  renderPrio();
+}
+function prioDragEnd(e){e.target.closest('.priority-rank').style.opacity='1';prioDragIdx=-1;}
+function prioSelect(idx,val){priorities[idx]=val;renderPrio();}
+function prioRemove(idx){priorities[idx]='';renderPrio();}
+function savePrio(){const s=priorities.filter(v=>v);const u=[...new Set(s)];if(s.length<10){toast('Chọn đủ 10 tiêu chí (đã chọn '+s.length+'/10)','error');return;}if(s.length!==u.length){toast('Có tiêu chí trùng! Mỗi tiêu chí chỉ dùng 1 lần.','error');return;}saveLocal();toast('✅ Đã lưu 10 ưu tiên: '+s.join(' → '),'success');}
+
+// ===== FEEDBACK =====
+function submitFB(){const t=document.getElementById('fbInput').value.trim();if(!t){toast('Nhập góp ý','error');return;}feedbackList.unshift({text:t,date:new Date().toLocaleString('vi-VN'),improvements:[]});document.getElementById('fbInput').value='';renderFB();saveLocal();toast('✅ Đã gửi','success');}
+function autoFB(){const t=document.getElementById('fbInput').value.trim();if(!t){toast('Nhập góp ý','error');return;}const im=[];const l=t.toLowerCase();if(l.includes('thời gian')||l.includes('giờ'))im.push('Hiển thị thời gian');if(l.includes('phòng'))im.push('Thêm cột phòng');if(im.length===0)im.push('Đã phân tích');feedbackList.unshift({text:t,date:new Date().toLocaleString('vi-VN'),improvements:im});document.getElementById('fbInput').value='';renderFB();saveLocal();toast('✅ AI: '+im.join(', '),'success');}
+function renderFB(){document.getElementById('fbHist').innerHTML=feedbackList.length===0?'<p style="color:#888">Chưa có</p>':feedbackList.map(f=>'<div style="padding:12px;border:1px solid #e0e0e0;border-radius:8px;margin-bottom:8px"><div style="font-size:13px">'+f.text+'</div><div style="font-size:11px;color:#888">'+f.date+'</div>'+(f.improvements.length?'<div style="margin-top:6px;font-size:12px;color:#2e7d32">✅ '+f.improvements.join(', ')+'</div>':'')+'</div>').join('');}
+
+// ===== LOCAL STORAGE =====
+function saveLocal(){try{localStorage.setItem('ta60data',JSON.stringify({v:6,teachers,courses,classes,classIdCounter,priorities,feedbackList,sheetsConfig}));console.log('[Local] Saved');}catch(e){console.error(e);}}
+function loadLocal(){
+  try{
+    const r=localStorage.getItem('ta60data');
+    if(!r)return false;
+    const d=JSON.parse(r);
+    // VALIDATE: teachers must have passwords
+    if(d.teachers && d.teachers.length>0){
+      const hasPasswords=d.teachers.every(t=>t.password&&t.password.length>0);
+      if(!hasPasswords){
+        console.warn('[Local] Teachers missing passwords! Clearing bad data.');
+        localStorage.removeItem('ta60data');
+        return false;
+      }
+      teachers=d.teachers;
+    }
+    if(d.courses)courses=d.courses;
+    if(d.classes&&d.classes.length>0){classes=d.classes;classIdCounter=d.classIdCounter||1;}
+    if(d.priorities)priorities=d.priorities;
+    if(d.feedbackList)feedbackList=d.feedbackList;
+    if(d.sheetsConfig)sheetsConfig=d.sheetsConfig;
+    console.log('[Local] ✅ Loaded. T:',teachers.length,'C:',classes.length);
+    return true;
+  }catch(e){return false;}
+}
+
+// ===== GOOGLE SHEETS =====
+const APPS_SCRIPT_CODE="function doPost(e){var data=JSON.parse(e.postData.contents);var ss=SpreadsheetApp.getActiveSpreadsheet();if(data.action==='save_all'){var ts=ss.getSheetByName('GV')||ss.insertSheet('GV');ts.clear();ts.appendRow(['Mã','Họ tên','CD','Vai trò','Khoa','Địa chỉ','Phone','Email','MinH','MaxH','CM','HP_dạy','HP_đk','Pass']);data.teachers.forEach(function(t){ts.appendRow([t.code,t.name,t.title,t.role||'',t.dept,t.address,t.phone||'',t.email||'',t.minHours,t.maxHours,t.fields,t.coursesTaught,t.coursesRegistered,t.password]);});var cs=ss.getSheetByName('Lớp')||ss.insertSheet('Lớp');cs.clear();cs.appendRow(['Mã_lớp','Mã_HP','HP_EN','HP_VN','Lớp','CT','Tiết','Thứ','GBD','GKT','CS','Phòng','GV_code','GV_name','KM','Điểm','Status']);data.classes.forEach(function(c){var gv=data.teachers.find(function(t){return t.code===c.teacherCode});cs.appendRow([c.code,c.courseCode,c.nameEn,c.nameVn,c.className,c.program,c.hours,c.day,c.start,c.end,c.campus,c.room,c.teacherCode||'',gv?gv.name:'',c.distance||'',c.score||0,c.status==='assigned'?'Đã phân':'Chưa phân']);});return ContentService.createTextOutput(JSON.stringify({ok:true,teachers:data.teachers.length,classes:data.classes.length}));}if(data.action==='load_all'){var result={teachers:[],classes:[]};var ts=ss.getSheetByName('GV');if(ts){var d=ts.getDataRange().getValues();for(var i=1;i<d.length;i++){result.teachers.push({code:d[i][0],name:d[i][1],title:d[i][2],role:d[i][3]||'',dept:d[i][4],address:d[i][5],phone:d[i][6],email:d[i][7],minHours:parseInt(d[i][8])||270,maxHours:parseInt(d[i][9])||470,fields:d[i][10]||'',coursesTaught:d[i][11]||'',coursesRegistered:d[i][12]||'',password:d[i][13]||'gv'+String(d[i][0]).slice(-3),past:''});}}var cs=ss.getSheetByName('Lớp');if(cs){var d2=cs.getDataRange().getValues();for(var i=1;i<d2.length;i++){result.classes.push({code:d2[i][0],courseCode:d2[i][1],nameEn:d2[i][2],nameVn:d2[i][3],className:d2[i][4],program:d2[i][5],hours:parseInt(d2[i][6]),day:String(d2[i][7]),start:d2[i][8],end:d2[i][9],campus:d2[i][10],room:d2[i][11],teacherCode:d2[i][12]||null,distance:d2[i][14]||null,score:parseInt(d2[i][15])||0,status:d2[i][16]==='Đã phân'?'assigned':'unassigned'});}}return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);}}function doGet(e){return doPost(e);}";
+
+function showSheets(){document.getElementById('sUrl').value=sheetsConfig.url||'';document.getElementById('scriptCode').textContent=APPS_SCRIPT_CODE;document.getElementById('sResult').innerHTML='';document.getElementById('sModal').classList.add('show');}
+function saveSheetsCfg(){const url=document.getElementById('sUrl').value.trim();if(!url){toast('Nhập URL','error');return;}sheetsConfig={url};localStorage.setItem('ta60cfg',JSON.stringify(sheetsConfig));saveLocal();closeM('sModal');toast('✅ Đã cấu hình Sheets!','success');updSync();}
+async function testSheets(){const url=document.getElementById('sUrl').value.trim();const div=document.getElementById('sResult');if(!url){div.innerHTML='<div style="color:red">Nhập URL</div>';return;}div.innerHTML='<div style="color:#666">🔍 Đang test...</div>';try{await fetch(url,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'load_all'})});div.innerHTML='<div style="background:#e8f5e9;padding:14px;border-radius:8px;color:#2e7d32">✅ <strong>Kết nối OK!</strong><br>URL: '+url.substring(0,50)+'...<br>Nhấn 📊 Push hoặc 📥 Pull để đồng bộ.</div>';}catch(e){div.innerHTML='<div style="background:#ffebee;padding:14px;border-radius:8px;color:#c62828">❌ Lỗi: '+e.message+'</div>';}}
+async function pushSheets(){if(!sheetsConfig.url){toast('Chưa cấu hình Sheets. Nhấn ⚙️','error');return;}toast('📊 Đang push...','info');try{await fetch(sheetsConfig.url,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'save_all',teachers,courses,classes})});saveLocal();toast('✅ Đã push lên Sheets!','success');}catch(e){toast('❌ Lỗi: '+e.message,'error');}}
+async function pullSheets(){if(!sheetsConfig.url){toast('Chưa cấu hình Sheets','error');return;}toast('📥 Đang pull...','info');try{await fetch(sheetsConfig.url,{method:'GET',mode:'no-cors'});toast('⚠️ no-cors không đọc được response. Dùng Push để sync 1 chiều.','info');}catch(e){toast('❌ Lỗi: '+e.message,'error');}}
+
+// ===== UPLOAD CLASSES FROM EXCEL =====
+function downloadClassTemplate(){
+  const template=[{'Mã HP':'INE310','Tên EN':'International Economics','Tên VN':'Kinh tế quốc tế','Khoa':'KTHU','CT':'CQC','Tiết':45,'Chuyên môn':'Kinh tế quốc tế','Thứ':2,'Giờ BD':'07:00','Giờ KT':'09:15','CS':'CS1','Phòng':'A201','Sections':'D01,D02'}];
+  const ws=XLSX.utils.json_to_sheet(template);const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Mẫu lớp');XLSX.writeFile(wb,'mau_danh_sach_lop.xlsx');
+  toast('📋 Đã tải mẫu Excel','success');
+}
+function showUploadClasses(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,.xls,.csv';
+  inp.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        const wb=XLSX.read(ev.target.result,{type:'array'});
+        const ws=wb.Sheets[wb.SheetNames[0]];
+        const data=XLSX.utils.sheet_to_json(ws);
+        let count=0;
+        data.forEach(row=>{
+          if(!row['Mã HP']||!row['Tên VN'])return;
+          const code=String(row['Mã HP']).trim();
+          const existing=courses.find(c=>c.code===code&&c.prog===String(row['CT']||'CQC'));
+          if(existing)return; // Skip duplicates
+          const sections=String(row['Sections']||'D01').split(',').map(s=>s.trim());
+          const newCourse={
+            id:Math.max(...courses.map(c=>c.id),0)+1+count,
+            code:code,nameEn:String(row['Tên EN']||''),nameVn:String(row['Tên VN']),
+            dept:String(row['Khoa']||'KTHU'),prog:String(row['CT']||'CQC'),
+            hours:parseInt(row['Tiết'])||45,
+            expertise:String(row['Chuyên môn']||''),
+            sections:sections,
+            day:String(row['Thứ']||'2'),
+            start:String(row['Giờ BD']||'07:00'),
+            end:String(row['Giờ KT']||'09:15'),
+            campus:String(row['CS']||'CS1'),
+            room:String(row['Phòng']||'')
+          };
+          courses.push(newCourse);count++;
+        });
+        // Rebuild classes from updated courses
+        initClasses();
+        renderAssign();renderC();saveLocal();
+        toast('✅ Đã import '+count+' học phần, '+classes.length+' lớp','success');
+      }catch(err){toast('❌ Lỗi đọc file: '+err.message,'error');}
+    };
+    r.readAsArrayBuffer(f);
+  };
+  inp.click();
+}
+
+// ===== EXPORT =====
+function exportXLSX(){const data=classes.map(c=>{const t=teachers.find(x=>x.code===c.teacherCode);return{'Mã lớp':c.code,'HP EN':c.nameEn,'HP VN':c.nameVn,'Lớp':c.className,'CT':c.program,'Tiết':c.hours,'Thứ':'Thứ '+c.day,'Giờ BD':c.start,'Giờ KT':c.end,'CS':c.campus,'Phòng':c.room,'GV':t?t.name:'','KM':t&&calcDist(t.address)?(calcDist(t.address)[c.campus]||'').toFixed(1):'','Status':c.status==='assigned'?'Đã phân':'Chưa phân'};});const ws=XLSX.utils.json_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Phân công');XLSX.writeFile(wb,'phan_cong.xlsx');toast('📥 Đã xuất','success');}
+function exportT(){const data=teachers.map(t=>({'Mã':t.code,'Họ tên':t.name,'CD':t.title,'Khoa':t.dept,'Địa chỉ':t.address,'MinH':t.minHours,'MaxH':t.maxHours,'CM':t.fields}));const ws=XLSX.utils.json_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'GV');XLSX.writeFile(wb,'giang_vien.xlsx');}
+function importT(){const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,.csv';inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const wb=XLSX.read(ev.target.result,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const data=XLSX.utils.sheet_to_json(ws);let count=0;data.forEach(row=>{if(!row['Mã']||!row['Họ tên'])return;const code=String(row['Mã']).trim();if(teachers.find(t=>t.code===code))return;teachers.push({code,name:String(row['Họ tên']),title:String(row['CD']||'ThS'),role:'',dept:String(row['Khoa']||'KTHU'),address:String(row['Địa chỉ']||''),phone:'',email:'',minHours:Number(row['MinH'])||270,maxHours:Number(row['MaxH'])||470,fields:String(row['CM']||''),past:'',password:'gv'+code.slice(-3),coursesTaught:'',coursesRegistered:''});count++;});renderT();saveLocal();toast('✅ Đã nhập '+count+' GV','success');};r.readAsArrayBuffer(f);};inp.click();}
+
+// ===== UTILS =====
+function closeM(id){document.getElementById(id).classList.remove('show');}
+function toast(msg,type='info'){const c=document.getElementById('toastC');const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300)},4000);}
+
+// ===== INIT =====
+(function(){
+  loadLocal();
+  if(classes.length===0){console.log('[Init] No data, init classes from PDF');initClasses();}
+  console.log('[Init] ✅ Ready. Teachers:',teachers.length,'Classes:',classes.length);
+if(classes.length===0){console.warn('[Init] ⚠️ No classes! Calling initClasses...');initClasses();console.log('[Init] Re-init. Classes:',classes.length);}
+if(teachers.length===0){console.error('[Init] ❌ No teachers! Something went wrong.');}
+  const dl=document.getElementById('tcl');if(dl)dl.innerHTML=teachers.map(t=>'<option value="'+t.code+'">').join('');
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6496ee4d90b0811',t:'MTc5NjM3Mjg1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6496ee4d90b0811',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
